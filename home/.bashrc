@@ -95,9 +95,9 @@ _nvmrc_hook() {
 # prompt, so the node module shows the switched version on the same prompt.
 PROMPT_COMMAND="_nvmrc_hook${PROMPT_COMMAND:+; $PROMPT_COMMAND}"
 
-export PATH="$HOME/Library/Application Support/Herd/bin:$PATH"
-export HERD_PHP_82_INI_SCAN_DIR="$HOME/Library/Application Support/Herd/config/php/82/"
-export HERD_PHP_84_INI_SCAN_DIR="$HOME/Library/Application Support/Herd/config/php/84/"
+export PATH="$PATH:$HOME/Library/Application Support/Herd/bin"
+
+# Herd injected PHP 8.5 configuration.
 export HERD_PHP_85_INI_SCAN_DIR="$HOME/Library/Application Support/Herd/config/php/85/"
 
 # ---------------------------------------------------------------------------
