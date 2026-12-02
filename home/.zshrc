@@ -133,7 +133,7 @@ _herd_nvmrc_hook() {
 add-zsh-hook chpwd _herd_nvmrc_hook
 _herd_nvmrc_hook  # cover shells that open directly inside a node project
 
-export PATH="$HOME/Library/Application Support/Herd/bin:$PATH"
+export PATH="$PATH:$HOME/Library/Application Support/Herd/bin"
 
 # Herd injected PHP 8.5 configuration.
 export HERD_PHP_85_INI_SCAN_DIR="$HOME/Library/Application Support/Herd/config/php/85/"
@@ -186,12 +186,6 @@ export PATH="$PNPM_HOME/bin:$PATH"
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 
-# Herd injected PHP 8.2 configuration.
-export HERD_PHP_82_INI_SCAN_DIR="$HOME/Library/Application Support/Herd/config/php/82/"
-
-# Herd injected PHP 8.4 configuration.
-export HERD_PHP_84_INI_SCAN_DIR="$HOME/Library/Application Support/Herd/config/php/84/"
-
 # dcg: warn if hook was silently removed from Claude Code settings
 if command -v dcg &>/dev/null && command -v jq &>/dev/null; then
   if [ -f "$HOME/.claude/settings.json" ] && \
@@ -209,6 +203,8 @@ fi
 [[ -o zle && -t 0 ]] && [ -f /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ] && \
   source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 
-# Installers (pnpm, Herd, Vite+) append blocks BELOW this line on
-# install/upgrade. Fold them into the sections above instead: anything sourced
-# after syntax highlighting breaks it. Vite+ (.vite-plus/env) is in .zprofile.
+# Installers (pnpm, Herd, Vite+, Laravel CLI, rustup) append blocks BELOW this
+# line on install/upgrade, and to .bashrc/.profile/.bash_profile/~/.zshenv too.
+# Fold them into the sections above instead: anything sourced after syntax
+# highlighting breaks it. PATH-only env scripts (Cargo, Vite+, Laravel CLI)
+# live once in .zprofile and .bash_profile; delete any ~/.zshenv they create.

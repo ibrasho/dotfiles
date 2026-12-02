@@ -26,6 +26,9 @@ fi
 # Vite+ bin (https://viteplus.dev)
 [ -f "$HOME/.vite-plus/env" ] && . "$HOME/.vite-plus/env"
 
+# Laravel CLI (~/.laravel/bin). Prepends, so it shadows Herd's `laravel`.
+[ -f "$HOME/.config/laravel-cli/env.sh" ] && . "$HOME/.config/laravel-cli/env.sh"
+
 # JetBrains Toolbox scripts
 PATH="$PATH:$HOME/Library/Application Support/JetBrains/Toolbox/scripts"
 
