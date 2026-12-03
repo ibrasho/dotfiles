@@ -20,6 +20,16 @@ Host *
 	# the 1Password agent) instead of every key in the agent — prevents
 	# remote hosts from enumerating all keys and MaxAuthTries lockouts.
 	IdentitiesOnly yes
+	# Post-quantum key (ML-DSA-44 + Ed25519 hybrid) is offered first; the RSA
+	# keys below are the fallback. Servers that don't list the type in
+	# server-sig-algs (anything before OpenSSH 10.6, GitHub today) are skipped
+	# silently, so it costs no MaxAuthTries there.
+	# It is a plain passphrase-protected file, not a 1Password key: ssh reads
+	# it directly, and AddKeysToAgent can't cache it in the 1Password agent,
+	# so expect a passphrase prompt on each connection that uses it.
+	# Needs Homebrew OpenSSH >= 10.6. Tools that call /usr/bin/ssh (Apple's,
+	# older) report an unsupported key type and fall through to RSA.
+	IdentityFile ~/.ssh/id_mldsa44_ed25519
 	IdentityFile ~/.ssh/ibrasho.pub
 	IdentityFile ~/.ssh/aqar.pub
 	IdentityFile ~/.ssh/aqar-data-ireland.pub
