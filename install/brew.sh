@@ -41,6 +41,8 @@ apps=(
   grep
   tree
   tmux
+  vim                # Apple's /usr/bin/vim bundles a 2024 TypeScript syntax that backtracks
+                     # exponentially (vim/vim#21400): .ts files lose highlighting, ==/o/O hang
   wget
 
   gnupg
