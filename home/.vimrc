@@ -64,6 +64,11 @@ nnoremap <leader>sv :source $MYVIMRC<CR>
 augroup configgroup
   autocmd!
   autocmd FileType ruby,yaml,json,javascript,typescript,vue setlocal tabstop=2 shiftwidth=2 softtabstop=2
+  " Vim's bundled TS syntax (syntax/shared/typescriptcommon.vim) backtracks without limit on
+  " multi-line callbacks inside a call (`defineConfig({ plugins: lazyPlugins(() => [ ...`):
+  " one synID() lookup takes 16s+. Opening a .ts file waits the full 2s redrawtime, and the
+  " indent script and matchparen (both call synID) freeze vim for minutes. JS syntax: 1ms.
+  autocmd FileType typescript,typescriptreact setlocal syntax=javascript
   autocmd BufEnter Makefile setlocal noexpandtab
   autocmd BufEnter *.sh setlocal tabstop=2 shiftwidth=2 softtabstop=2
   " strip trailing whitespace on save for code files
