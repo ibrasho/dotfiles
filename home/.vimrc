@@ -64,13 +64,34 @@ nnoremap <leader>sv :source $MYVIMRC<CR>
 augroup configgroup
   autocmd!
   autocmd FileType ruby,yaml,json,javascript,typescript,vue setlocal tabstop=2 shiftwidth=2 softtabstop=2
-  " Vim's bundled TS syntax (syntax/shared/typescriptcommon.vim) backtracks without limit on
-  " multi-line callbacks inside a call (`defineConfig({ plugins: lazyPlugins(() => [ ...`):
-  " one synID() lookup takes 16s+. Opening a .ts file waits the full 2s redrawtime, and the
-  " indent script and matchparen (both call synID) freeze vim for minutes. JS syntax: 1ms.
-  autocmd FileType typescript,typescriptreact setlocal syntax=javascript
+  " See s:FixTypescriptArrowFuncDef below. Must run after the syntax file loads, which
+  " `syntax enable` at the top guarantees: its Syntax autocmd is registered before this one.
+  autocmd Syntax typescript,typescriptreact call s:FixTypescriptArrowFuncDef()
   autocmd BufEnter Makefile setlocal noexpandtab
   autocmd BufEnter *.sh setlocal tabstop=2 shiftwidth=2 softtabstop=2
   " strip trailing whitespace on save for code files
   autocmd BufWritePre *.php,*.py,*.js,*.ts,*.vue,*.sh,*.md :%s/\s\+$//e
 augroup END
+
+" Vim's bundled TS syntax (syntax/shared/typescriptcommon.vim, yats.vim 2024-05-24) matches
+" arrow functions with /(\%(\_[^()]\+\|(\_[^()]*)\)*)\_s*=>/: a \+ nested in a * backtracks
+" exponentially when no `=>` follows. A multi-line call like
+" `defineConfig({ plugins: lazyPlugins(() => [` makes one synID() take 16s+, so opening the
+" file hits redrawtime and drops all highlighting, and the TS indent script and matchparen
+" (both call synID, with no time limit) freeze vim at 100% CPU. Dropping the inner \+ matches
+" the same text (highlighting identical on a sample both handle) and takes about 3ms per file.
+function! s:FixTypescriptArrowFuncDef() abort
+  syntax clear typescriptArrowFuncDef
+  syntax match   typescriptArrowFuncDef contained /\K\k*\s*=>/
+    \ contains=typescriptArrowFuncArg,typescriptArrowFunc
+    \ nextgroup=@typescriptExpression,typescriptBlock
+    \ skipwhite skipempty
+  syntax match   typescriptArrowFuncDef contained /(\%(\_[^()]\|(\_[^()]*)\)*)\_s*=>/
+    \ contains=typescriptArrowFuncArg,typescriptArrowFunc,@typescriptCallSignature
+    \ nextgroup=@typescriptExpression,typescriptBlock
+    \ skipwhite skipempty
+  syntax region  typescriptArrowFuncDef contained start=/(\%(\_[^()]\|(\_[^()]*)\)*):/ matchgroup=typescriptArrowFunc end=/=>/
+    \ contains=typescriptArrowFuncArg,typescriptTypeAnnotation,@typescriptCallSignature
+    \ nextgroup=@typescriptExpression,typescriptBlock
+    \ skipwhite skipempty keepend
+endfunction
