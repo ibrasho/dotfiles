@@ -135,11 +135,16 @@ _herd_nvmrc_hook  # cover shells that open directly inside a node project
 
 export PATH="$PATH:$HOME/Library/Application Support/Herd/bin"
 
+# Keep the full path in the HERD_PHP_* lines. Herd compares the value as plain
+# text without expanding $HOME, so with $HOME it appends a duplicate block to the
+# end of this file. A trailing comment on those lines breaks the match too; a
+# trailing slash does not.
+
 # Herd injected PHP 8.5 configuration.
-export HERD_PHP_85_INI_SCAN_DIR="$HOME/Library/Application Support/Herd/config/php/85/"
+export HERD_PHP_85_INI_SCAN_DIR="/Users/ibrasho/Library/Application Support/Herd/config/php/85"
 
 # Herd injected PHP 8.6 configuration.
-export HERD_PHP_86_INI_SCAN_DIR="$HOME/Library/Application Support/Herd/config/php/86/"
+export HERD_PHP_86_INI_SCAN_DIR="/Users/ibrasho/Library/Application Support/Herd/config/php/86"
 
 # Mise version manager (replaces rbenv, nvm, etc.)
 if command -v mise >/dev/null 2>&1; then
