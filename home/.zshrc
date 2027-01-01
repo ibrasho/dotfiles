@@ -138,6 +138,9 @@ export PATH="$PATH:$HOME/Library/Application Support/Herd/bin"
 # Herd injected PHP 8.5 configuration.
 export HERD_PHP_85_INI_SCAN_DIR="$HOME/Library/Application Support/Herd/config/php/85/"
 
+# Herd injected PHP 8.6 configuration.
+export HERD_PHP_86_INI_SCAN_DIR="$HOME/Library/Application Support/Herd/config/php/86/"
+
 # Mise version manager (replaces rbenv, nvm, etc.)
 if command -v mise >/dev/null 2>&1; then
   eval "$(mise activate zsh)"
