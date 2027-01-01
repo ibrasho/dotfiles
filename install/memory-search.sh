@@ -12,11 +12,50 @@ QMD_VERSION="2.9.0"
 MEMORY_SEARCH_DIR="$HOME/.claude/scripts/memory-search"
 QMD="$MEMORY_SEARCH_DIR/qmd"
 
+# Keeps session transcripts out of the index. It covers only projects under
+# /Volumes/Code, which is what ~/.claude/CLAUDE.md promises.
+MEMORY_MASK="-Volumes-Code-*/memory/**/*.md"
+
 # `qmd --version` prints "qmd 2.9.0 (aa247d0)". Prints nothing if qmd is missing.
 # Goes through the wrapper, not a bare `qmd`: npm installs into one Herd Node
 # version and the wrapper finds it whatever version is active.
 installed_qmd_version() {
   "$QMD" --version 2>/dev/null | awk '{print $2}' || true
+}
+
+# The wrapper runs the first qmd it finds, so a copy left under another Node
+# version hides the one just installed. Remove every copy that is not the pinned
+# version, but only if the wrapper can reach a working pinned one: npm also exits
+# 0 when it installs under a Node that is too old or outside these folders, and an
+# old qmd is better than none. Keep this folder list the same as the wrapper's.
+remove_stale_qmd() {
+  local node_bin version pinned_found="" stale=()
+  for node_bin in \
+    "$HOME/Library/Application Support/Herd/config/nvm/versions/node"/*/bin \
+    "$HOME/.nvm/versions/node"/*/bin \
+    /opt/homebrew/bin \
+    /usr/local/bin
+  do
+    [ -x "$node_bin/qmd" ] && [ -x "$node_bin/node" ] || continue
+    version="$(PATH="$node_bin:$PATH" "$node_bin/qmd" --version 2>/dev/null | awk '{print $2}' || true)"
+    if [ "$version" = "$QMD_VERSION" ]; then
+      pinned_found=1
+    else
+      stale+=("$node_bin")
+    fi
+  done
+
+  [ -n "$pinned_found" ] || return 0
+  for node_bin in "${stale[@]}"; do
+    [ -x "$node_bin/npm" ] || continue
+    print_info "Removing old qmd from $node_bin"
+    PATH="$node_bin:$PATH" "$node_bin/npm" uninstall -g @tobilu/qmd || true
+  done
+}
+
+# Prints nothing if the collection does not exist.
+indexed_mask() {
+  "$QMD" collection show memory 2>/dev/null | sed -n 's/^ *Pattern: *//p' || true
 }
 
 if [ ! -x "$QMD" ] || [ ! -x "$MEMORY_SEARCH_DIR/memory-search" ]; then
@@ -28,7 +67,9 @@ else
     # Node comes from Herd, which is installed by hand, so a fresh machine has
     # no npm on the first run.
     if command -v npm >/dev/null 2>&1; then
-      npm install -g "@tobilu/qmd@$QMD_VERSION" || true
+      if npm install -g "@tobilu/qmd@$QMD_VERSION"; then
+        remove_stale_qmd
+      fi
     else
       print_error "npm not found:" "install Node 22 or later with Herd, then re-run setup.sh"
     fi
@@ -40,12 +81,21 @@ else
     safeSymlink "$MEMORY_SEARCH_DIR/memory-search" "$HOME/.local/bin/memory-search" "$DOTFILES_BACKUP"
     safeSymlink "$QMD" "$HOME/.local/bin/qmd" "$DOTFILES_BACKUP"
 
-    # The mask keeps session transcripts out of the index. It covers only
-    # projects under /Volumes/Code, which is what ~/.claude/CLAUDE.md promises.
-    if "$QMD" collection show memory >/dev/null 2>&1 \
-       || "$QMD" collection add "$HOME/.claude/projects" --name memory \
-            --mask "-Volumes-Code-*/memory/**/*.md"; then
-      print_success "memory search ready (notes from projects under /Volumes/Code)"
+    # qmd cannot change a collection's mask, so a different one means removing and
+    # re-adding it. That drops only the index; the notes are not touched. Ask first:
+    # dotclaude's README tells people with code elsewhere to use their own mask.
+    current_mask="$(indexed_mask)"
+    if [ -n "$current_mask" ] && [ "$current_mask" != "$MEMORY_MASK" ]; then
+      ask_for_confirmation "The memory index covers '$current_mask'. Rebuild it for '$MEMORY_MASK'?"
+      if answer_is_yes; then
+        "$QMD" collection remove memory || true
+        current_mask="$(indexed_mask)"
+      fi
+    fi
+
+    if [ -n "$current_mask" ] \
+       || "$QMD" collection add "$HOME/.claude/projects" --name memory --mask "$MEMORY_MASK"; then
+      print_success "memory search ready (notes matching ${current_mask:-$MEMORY_MASK})"
     else
       print_error "could not create the memory index;" "see $MEMORY_SEARCH_DIR/README.md"
     fi
