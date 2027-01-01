@@ -141,6 +141,11 @@ install failure is reported loudly rather than swallowed, its installer is
 pinned to a tag and downloaded before execution, and `.zshrc` warns on every
 startup if the hook later disappears from settings.
 
+`install/memory-search.sh` installs `qmd` and links `memory-search` and `qmd`
+from `~/.claude/scripts/memory-search` into `~/.local/bin`. It is skipped with a
+message when dotclaude or Node is missing; re-run `setup.sh` afterwards. `qmd` is
+pinned because `memory-search` reads its SQLite tables directly.
+
 Scripts sourced by `setup.sh` run under its `set -e`. That's why `install/*.sh`
 append `|| echo ...` to individual `brew`/`chsh`/`cask` calls — one failing
 formula must not abort the whole run.

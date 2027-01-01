@@ -25,6 +25,8 @@ The script is interactive and safe to re-run. Be aware that it will:
 - Symlink everything in `home/` into `~`, plus `ssh/config`, the gnupg
   configs, `starship.toml` and the mise config into `~/.config`
 - Clone [ibrasho/dotclaude](https://github.com/ibrasho/dotclaude) to `~/.claude`
+- Set up keyword search over Claude Code's memory notes. This needs Node from
+  Herd; without it the step is skipped, so install Node and re-run `setup.sh`
 - Install Homebrew (needs Xcode Command Line Tools and sudo) and a full
   suite of formulae and casks — including large apps like Docker Desktop and
   Microsoft Office; prune `install/brew-cask.sh` first if you don't want them
