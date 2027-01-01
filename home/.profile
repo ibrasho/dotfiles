@@ -12,4 +12,10 @@ if [ -z "$ZSH_VERSION" ] && command -v mise >/dev/null 2>&1; then
   eval "$(mise activate bash)"
 fi
 
-[ -f "$HOME/.local/bin/env" ] && . "$HOME/.local/bin/env"
+# User-level binaries (claude, dcg, uv, memory-search). Done here rather than by
+# sourcing ~/.local/bin/env: only some installers create that file, so a fresh
+# machine would not find these commands.
+case ":$PATH:" in
+  *:"$HOME/.local/bin":*) ;;
+  *) PATH="$HOME/.local/bin:$PATH"; export PATH ;;
+esac
