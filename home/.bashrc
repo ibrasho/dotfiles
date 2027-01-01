@@ -100,6 +100,9 @@ export PATH="$PATH:$HOME/Library/Application Support/Herd/bin"
 # Herd injected PHP 8.5 configuration.
 export HERD_PHP_85_INI_SCAN_DIR="$HOME/Library/Application Support/Herd/config/php/85/"
 
+# Herd injected PHP 8.6 configuration.
+export HERD_PHP_86_INI_SCAN_DIR="$HOME/Library/Application Support/Herd/config/php/86/"
+
 # ---------------------------------------------------------------------------
 # Tool init (mise is activated in .profile)
 # ---------------------------------------------------------------------------
