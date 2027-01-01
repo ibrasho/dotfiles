@@ -9,11 +9,38 @@ scan_timeout = 100
 # Give slow commands (git status on big repos, version lookups) more headroom.
 command_timeout = 1000
 
-# Timestamp of when the prompt was drawn, right-aligned (zsh RPROMPT) so it never
-# competes with the path/git segments for width. Claiming $time here also removes
-# it from the default left format — starship renders a module in one side only —
-# so there is no need to override `format` to avoid a duplicate.
-right_format = "$time"
+# Timestamp of when the prompt was drawn, at the right end of the first line.
+# Not in right_format (zsh RPROMPT): that shares the line you type on, and with
+# right-to-left support on, iTerm treats digits after Arabic text as part of it
+# and moves the time into the middle of the command.
+# $all leaves out every module named here. The ones after $line_break are the rest
+# of starship's default second line, listed so they stay below the time.
+format = "$all$fill$time$line_break$jobs$battery$status$os$container$netns$shell$character"
+
+[fill]
+# Default is ".", which draws a row of dots up to the time.
+symbol = " "
+
+# Plain icons in place of the default emoji. The defaults end in an invisible
+# variation selector (U+FE0F): starship counts them as one column but iTerm draws
+# two, so $fill made the line too long and the last digit of the time wrapped.
+[aws]
+symbol = "☁ "
+
+[gcloud]
+symbol = "☁ "
+
+[openstack]
+symbol = "☁ "
+
+[nix_shell]
+symbol = "❄ "
+
+[nats]
+symbol = "✉ "
+
+[cobol]
+symbol = "⚙ "
 
 [time]
 # The module is enabled but does nothing without this: it ships disabled = true.
