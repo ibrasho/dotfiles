@@ -17,5 +17,5 @@ echo "Installing dotfiles"
 # which is required when this script itself arrives via `curl | bash`
 # (stdin is the pipe, so every `read` would see script text/EOF).
 mkdir -p "$HOME/.dotfiles" \
-  && $CMD "https://github.com/ibrasho/dotfiles/tarball/master" | tar -xzv -C "$HOME/.dotfiles" --strip-components=1 \
+  && $CMD "https://github.com/ibrasho/dotfiles/tarball/main" | tar -xzv -C "$HOME/.dotfiles" --strip-components=1 \
   && bash "$HOME/.dotfiles/setup.sh" </dev/tty
